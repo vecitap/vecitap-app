@@ -17,10 +17,13 @@ export function DatosParaPagar({ filas }: { filas: (CuentaPago & { monto: number
   const montoDe = (destino: string) => filas.find((f) => (destino === "honorarios" ? f.destino === "honorarios" : f.destino !== "honorarios"))?.monto ?? null;
   const conMonto = filas.some((f) => f.monto !== null);
   const conReparto = conMonto ? { condominio: Number(montoDe("condominio") ?? 0), honorarios: Number(montoDe("honorarios") ?? 0) } : null;
-  // Ronda 9 (A1): sin deuda hoy, las cuentas van sin montos («$ 0,00» en cada
-  // cuenta parecía pedir algo).
-  const reparto = conReparto && conReparto.condominio + conReparto.honorarios >= 0.005 ? conReparto : null;
-  const grupos = gruposDePago(filas, reparto);
+  // Ronda 13 (caso 126, pedido de Gustavo): sin deuda hoy (al día o a favor)
+  // no sale el bloque. Antes (ronda 9, A1) salían todas las cuentas sin
+  // montos, y parecía pedir un pago. Es lo mismo que ya hacen el papel y el
+  // correo (caso 120). Si la base no da el monto (`monto` null), siguen
+  // saliendo las cuentas, como antes.
+  if (conReparto && conReparto.condominio + conReparto.honorarios < 0.005) return null;
+  const grupos = gruposDePago(filas, conReparto);
 
   return (
     <Card style={{ marginBottom: 16 }}>

@@ -2707,6 +2707,17 @@ Lo que pidió Gustavo para antes del primer envío de recibos de GRUPO ING3.
     igual sobre una cuota ordinaria que sobre una extraordinaria.
   - Migraciones `20261117130000_deuda_por_mes.sql` y `20261117140000_deuda_meses_solo_condominio.sql`.
 
+### 126. Sin deuda, el portal no muestra «Datos para pagar»
+
+- **Antes (en `main` no existía el bloque; caso 80):** en el portal, una unidad al día o con
+  saldo a favor seguía mostrando «Datos para pagar» con todas las cuentas del edificio, sin
+  montos (ronda 13, 02B del Edificio Gustavo: $ 16,73 a favor y salían la cuenta del
+  condominio y la de honorarios). Parecía pedir un pago.
+- **Ahora (pedido de Gustavo):** si hoy no debe nada, el bloque no sale; arriba queda «Al día»
+  o «A favor $ X». Si debe, salen solo las cuentas a las que les toca algo, como ya era (caso
+  120: la 02C, que debe solo condominio, muestra solo esa). El papel y el correo ya lo hacían
+  así. Es solo lo que se muestra en el portal: la base y los montos no cambian.
+
 ### 127. El recibo muestra los honorarios y el servicio que se debían de meses anteriores
 
 - **Antes (también en `main`):** si una unidad debía honorarios o servicio de meses anteriores,
