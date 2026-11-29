@@ -58,8 +58,11 @@ export type MesDeuda = {
 
 const MESES_CORTOS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 
+// Cada tipo dice qué es: «intereses de mora de ago» no es la cuota de agosto
+// sino el recargo que trajo ese recibo (pedido de Nicolás, 28-nov).
 const TIPO: Record<string, string> = {
-  mora: "mora",
+  mora: "intereses de mora",
+  cuota: "cuota",
   extraordinaria: "cuota extraordinaria",
   cargo: "cargo",
   multa: "multa",
@@ -71,17 +74,18 @@ const r2 = (n: number) => Math.round(n * 100) / 100;
 
 const mesCorto = (i: ItemReparto) => (i.mes === null ? "" : (MESES_CORTOS[i.mes - 1] ?? String(i.mes)));
 
-/** «sep», «mora de sep», «deuda anterior». */
+/** «cuota de sep», «intereses de mora de sep», «deuda anterior». */
 function nombreItem(i: ItemReparto): string {
   if (i.mes === null || i.anio === null) return i.tipo === "anterior" ? "deuda anterior" : `${TIPO[i.tipo] ?? i.tipo} anterior`;
-  return i.tipo === "cuota" ? mesCorto(i) : `${TIPO[i.tipo] ?? i.tipo} de ${mesCorto(i)}`;
+  return `${TIPO[i.tipo] ?? i.tipo} de ${mesCorto(i)}`;
 }
 
 const enLista = (xs: string[]) => (xs.length === 1 ? xs[0] : `${xs.slice(0, -1).join(", ")} y ${xs.at(-1)}`);
 
 /**
- * Qué cubre una parte, en una línea: «Cubre mora de may · cuota extraordinaria
- * de nov, dic y ene · jul y ago · sep $ 30,00 de $ 50,00 · a favor $ 15,00». Lo
+ * Qué cubre una parte, en una línea: «Cubre intereses de mora de may · cuota
+ * extraordinaria de nov, dic y ene · cuota de jul y ago · cuota de sep $ 30,00 de
+ * $ 50,00 · a favor $ 15,00». Lo
  * que se cubre entero va agrupado por tipo, en el orden en que se paga; lo que
  * queda a medias, con cuánto y de cuánto.
  */
@@ -101,8 +105,7 @@ export function textoCubre(detalle: ItemReparto[]): string {
   const enteros = [...grupos.values()].map((g) => {
     const i = g[0];
     if (i.mes === null) return nombreItem(i);
-    const meses = enLista(g.map(mesCorto));
-    return i.tipo === "cuota" ? meses : `${TIPO[i.tipo] ?? i.tipo} de ${meses}`;
+    return `${TIPO[i.tipo] ?? i.tipo} de ${enLista(g.map(mesCorto))}`;
   });
   const trozos: string[] = [];
   if (enteros.length) trozos.push("Cubre " + enteros.join(" · "));

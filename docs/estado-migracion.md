@@ -45,8 +45,12 @@ en la carpeta de gestión. Caso de uso mejorado n.º 124. No hubo un caso concre
   solo condominio (md5 `24e6b465…` → `e2f43f67…`). En pruebas, antes de aplicarla, en todas las
   unidades lo pendiente suma exactamente el saldo de condominio (0 descuadres), y la ida y la
   vuelta dan los md5 esperados. Va en el mismo paso a producción, después de `20261117130000`.
-  En la misma revisión, el texto «Cubre…» agrupa por tipo («Cubre mora de may · cuota
-  extraordinaria de nov, dic y ene · oct»).
+  En la misma revisión, el texto «Cubre…» agrupa por tipo. El 28-nov (pedido de Nicolás,
+  porque «mora de ago» se leía como la cuota de agosto) cada grupo dice qué es: «Cubre
+  intereses de mora de may · cuota extraordinaria de nov, dic y ene · cuota de oct».
+- **Pruebas (28-nov):** las hace Nicolás, no Gustavo, con las cuentas generales. Caso nuevo en
+  pruebas, «Cambio 2 · casos» (Administradora Baja): 201 y 202 con mora, cuota extraordinaria,
+  multa, honorarios con cuenta aparte y octubre cerrado con el detalle en el recibo.
 - **Guía de pruebas para Gustavo:** ronda 14, en la carpeta de gestión, sobre el Edificio
   Gustavo (01A y 01B para el reparto, 08D y 02C para el detalle, +propietario con 02A y 02C).
 - **Probado en pruebas:** casos del reparto (230 → 130/100; 330 → 165/165; 300,01 → 150,01/150;

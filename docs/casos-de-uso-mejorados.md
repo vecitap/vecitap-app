@@ -2689,8 +2689,8 @@ Lo que pidió Gustavo para antes del primer envío de recibos de GRUPO ING3.
     antigüedad entre todas las unidades. Primero la mora, después las cuotas
     extraordinarias, después las cuotas y cargos del mes más antiguo al más reciente, y al
     final las multas. Si dos unidades deben el mismo mes, va primero la de código menor. Lo
-    que sobra se reparte en partes iguales. Debajo de cada unidad dice qué cubre («Cubre jul
-    y ago · sep $ 30,00 de $ 50,00»). Los montos se pueden cambiar antes de guardar, y
+    que sobra se reparte en partes iguales. Debajo de cada unidad dice qué cubre («Cubre
+    intereses de mora de ago · cuota de jul y ago · cuota de sep $ 30,00 de $ 50,00»). Los montos se pueden cambiar antes de guardar, y
     escribirlos a mano sigue funcionando igual. El reparto se hace dentro de la cuenta del
     pago (condominio, administración o servicio).
   - **Detalle por mes** en la ficha de la unidad y en «Mi recibo» del residente: cada mes con
