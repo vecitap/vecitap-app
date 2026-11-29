@@ -4,7 +4,7 @@
 -- de SQL del asistente rechazó la escritura). Verificación y casos a–i en OK;
 -- 0 funciones con «\r». Md5 en pruebas: pago_convierte e6df1eea…,
 -- pagos_grupo_al_insertar 2ac067ed…, ajustar_tasa_pago 0d9001a2….
--- SIN APLICAR en vecitap-produccion: la aplica Nicolás, con respaldo previo.
+-- Aplicada en vecitap-produccion el 29-nov (Nicolás, con psql, respaldo previo).
 -- Rollback: supabase/rollbacks/20261117120000_tasa_editable_rollback.sql.
 --
 -- Decisiones (respuestas del 17-nov a las preguntas 1.1 a 1.7 de la propuesta

@@ -16,7 +16,32 @@ Toda corrección que salga de la validación en escritura va a `integration`.
 **Nunca mergear a `main`**: esa rama se publica sola en mi.vecitap.com vía
 GitHub Pages.
 
-## Cambio 2 del feedback de ING3 (17-nov) — pagos parciales con varias unidades — PRUEBAS APROBADAS, FALTA PRODUCCIÓN
+## Paso a producción de los cambios 1 y 2 (29-nov) — HECHO
+
+Lo aplicó Nicolás en vecitap-produccion, con psql desde la rama `cambio-1-ajustes`:
+
+1. **Respaldo** a las 14:25 con `pg_dump` (no con `supabase db dump`: en esta computadora no
+   están el CLI de Supabase ni Docker), en `OneDrive\Respaldos\vecitap`, sufijo
+   `2026-11-29-1425`: `public` y `auth` en `.dump`, usuarios y cron en `.csv`. Ninguno de 0 KB;
+   43 tablas con datos en `public`, las mismas que tiene la base (el 02-nov eran 37).
+2. **Migraciones**, en este orden y todas con `COMMIT`: `20261117120000_tasa_editable`,
+   `20261117130000_deuda_por_mes`, `20261117140000_deuda_meses_solo_condominio` y
+   `20261128120000_motivo_transferencia_otro_dia`. Las del cambio 3 no se aplicaron.
+3. **Verificación por lectura (asistente):** base con 1 organización (`59d4c26d`); md5 iguales
+   a los de pruebas en `pago_convierte` `b5d91bb4…`, `pagos_grupo_al_insertar` `2ac067ed…`,
+   `ajustar_tasa_pago` `0d9001a2…`, `cerrar_periodo` `d71adcb4…`, `deuda_meses_json`
+   `e2f43f67…`, `deuda_partidas` `3ee5532b…`, `deuda_por_mes` `657909fa…`, `repartir_pago`
+   `d70f633e…` y `puede_ver_saldo` `4fa85a08…`; 0 funciones con «\r»; el CHECK acepta
+   `transferencia_otro_dia`; las 5 columnas de la tasa en `pagos` y `recibos.deuda_meses`.
+4. **Publicación:** `dev` a `integration` sin merge (`246235c..da219dd`). Vercel terminó el
+   despliegue de producción y vecitap.com responde. Entraron también el caso 126 («Datos para
+   pagar» sin deuda) y los ajustes de la ronda 13 del cambio 1.
+
+- **Falta:** mirar las pantallas nuevas en vecitap.com como administrador, sin cambiar datos
+  reales («Pagos recibidos» y el detalle por mes de una unidad). Traer `integration` a la rama
+  `app-sin-conexion` (cambio 3) cuando se retome.
+
+## Cambio 2 del feedback de ING3 (17-nov) — pagos parciales con varias unidades — EN PRODUCCIÓN (29-nov)
 
 En `dev` (commits `bed443c`, `27707ee`, `6ca1b3f`, `2d819d0` y el del caso 127). **Pruebas
 aprobadas por Nicolás el 29-nov** (las hizo él, no Gustavo), con las cuentas generales y la guía
@@ -24,7 +49,7 @@ aprobadas por Nicolás el 29-nov** (las hizo él, no Gustavo), con las cuentas g
 Respuestas 2.1 a 2.8 (y «Por confirmar», con sus valores por omisión) en la carpeta de gestión.
 Casos de uso mejorados n.º 124 y 127. No hubo un caso concreto en ING3 (2.1).
 
-**Paso a producción (va junto con el cambio 1, después de él):**
+**Paso a producción (va junto con el cambio 1, después de él; hecho el 29-nov, ver arriba):**
 1. Respaldo de producción (`docs/respaldo.md`).
 2. Nicolás aplica con `psql -X -v ON_ERROR_STOP=1 -f`, en este orden, las migraciones del cambio 1
    (`20261117120000_tasa_editable.sql` y las que tenga pendientes ese cambio) y después
@@ -51,7 +76,7 @@ Casos de uso mejorados n.º 124 y 127. No hubo un caso concreto en ING3 (2.1).
   (interna), `deuda_por_mes` y `repartir_pago` (RPC para authenticated, SECURITY DEFINER, con
   la regla de acceso de `saldo_unidad()`) y `deuda_meses_json` (interna). Columna
   `recibos.deuda_meses`, que llena `cerrar_periodo()` (md5 `cf6653ad…` → `d71adcb4…`).
-  `simular_cierre` y `deuda_por_orden` no cambian. **Sin aplicar en producción.**
+  `simular_cierre` y `deuda_por_orden` no cambian. **Aplicada en producción el 29-nov.**
   **`puede_ver_saldo` es nueva en la familia de funciones de autorización:** revisión cuidadosa.
 - **Corrección de la revisión (17-nov):** `20261117140000_deuda_meses_solo_condominio.sql` y su
   rollback, **aplicada en vecitap-pruebas el 17-nov** (Nicolás, con psql; verificación OK).
@@ -94,16 +119,16 @@ Casos de uso mejorados n.º 124 y 127. No hubo un caso concreto en ING3 (2.1).
   renglón, «Honorarios de meses anteriores» y «Servicio de meses anteriores», y los renglones
   suman el total. «Saldo del mes anterior» sigue siendo solo condominio. Solo pantalla
   (`lineasDeAtrasos()` en `lib/recibo-papel.ts`, `Recibo.tsx`, `lib/residente/recibo.ts`).
-- **Falta:** respaldo y producción, junto con el cambio 1 (pasos arriba).
+- **En producción el 29-nov**, junto con el cambio 1 (ver «Paso a producción de los cambios 1 y 2»).
 
-## Cambio 1 del feedback de ING3 (17-nov) — tasa del BCV editable — APLICADA EN PRUEBAS
+## Cambio 1 del feedback de ING3 (17-nov) — tasa del BCV editable — EN PRODUCCIÓN (29-nov)
 
 En `dev` (commit `2500cc7`). Respuestas de las preguntas 1.1 a 1.7 en la carpeta
 de gestión (no en este repo). Caso de uso mejorado n.º 123.
 
 - **Base:** `20261117120000_tasa_editable.sql` y su rollback. **Aplicada en vecitap-pruebas
   el 17-nov** (Nicolás, con psql; la herramienta de SQL del asistente rechazó la escritura).
-  **Sin aplicar en producción.**
+  **Aplicada en producción el 29-nov.**
   Columnas `tasa_manual`, `tasa_motivo`, `tasa_motivo_detalle`, `tasa_ajustada_por`,
   `tasa_ajustada_en`; `pago_convierte()` respeta la tasa enviada solo si quien escribe
   administra la organización, con la regla de credibilidad de `completar_tasa`, y no deja
@@ -140,17 +165,14 @@ de gestión (no en este repo). Caso de uso mejorado n.º 123.
     `lib/admin/constantes.ts` y la migración `20261128120000_motivo_transferencia_otro_dia.sql`
     con su rollback (cambia solo la lista de motivos del CHECK y de `pago_convierte()`,
     md5 nuevo `b5d91bb4…`). **Aplicada en vecitap-pruebas el 29-nov** (casos a–c OK, 0
-    funciones con «\r»); sin aplicar en producción. Va después de
+    funciones con «\r»); **aplicada en producción el 29-nov**. Va después de
     `20261117120000`; su rollback va antes del de `20261117120000`.
   - Gustavo dejó como están el motivo obligatorio y que el residente no vea el ajuste. Lo de
     «Datos para pagar» con saldo a favor (02B) es otro arreglo (caso 126, solo pantalla),
     que entra en la misma rama.
 - **Decisión (28-nov):** el cambio 1 sale a producción **junto con el cambio 2**, después de
   que Nicolás pruebe el cambio 2 (aprobado el 29-nov).
-- **Falta:** respaldo y producción con psql, en este orden: `20261117120000_tasa_editable`,
-  `20261117130000_deuda_por_mes`, `20261117140000_deuda_meses_solo_condominio` y
-  `20261128120000_motivo_transferencia_otro_dia`; recién entonces `dev` a `integration`. Las
-  migraciones del cambio 3 (`app-sin-conexion`) no van.
+- **En producción el 29-nov**, junto con el cambio 2 (ver «Paso a producción de los cambios 1 y 2»).
 
 ## Paso a producción del tramo 2 (02-nov) — cerrado, con el paso 8 abierto
 

@@ -3,7 +3,7 @@
 -- el 18-nov: el banco acredita uno o dos días después.
 --
 -- Aplicada en vecitap-pruebas el 29-nov con psql: casos a–c OK, md5 de
--- pago_convierte b5d91bb4…, 0 funciones con «\r». SIN APLICAR en vecitap-produccion.
+-- pago_convierte b5d91bb4…, 0 funciones con «\r». Aplicada en vecitap-produccion el 29-nov.
 -- Va DESPUÉS de 20261117120000_tasa_editable.sql (la guarda exige su
 -- pago_convierte). Rollback:
 -- supabase/rollbacks/20261128120000_motivo_transferencia_otro_dia_rollback.sql.
