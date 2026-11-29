@@ -2706,3 +2706,15 @@ Lo que pidió Gustavo para antes del primer envío de recibos de GRUPO ING3.
     cuotas extraordinarias solo cambia qué mes figura pagado, porque la mora se calcula
     igual sobre una cuota ordinaria que sobre una extraordinaria.
   - Migraciones `20261117130000_deuda_por_mes.sql` y `20261117140000_deuda_meses_solo_condominio.sql`.
+
+### 127. El recibo muestra los honorarios y el servicio que se debían de meses anteriores
+
+- **Antes (también en `main`):** si una unidad debía honorarios o servicio de meses anteriores,
+  el total del recibo los sumaba pero ningún renglón los mostraba. «Saldo del mes anterior» es
+  solo lo de condominio, así que los renglones no daban el total (por ejemplo, $ 253,60 a la vista
+  y un total de $ 268,60).
+- **Ahora:** van en su propio renglón, «Honorarios de meses anteriores» y «Servicio de meses
+  anteriores», solo cuando hay algo que deber. Los renglones suman el total. Vale para «Mi
+  recibo», el recibo impreso del residente y los recibos de Cortes de cuenta. Ningún monto
+  cambia, y «Saldo del mes anterior» sigue siendo solo condominio (el detalle por mes del caso
+  124 va debajo de ese renglón).

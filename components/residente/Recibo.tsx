@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Card } from "@/components/ui";
 import { bs, formatoFecha, nf, usd } from "@/lib/formato";
-import { favorQueQueda, lineasDeCargos, tieneMulta } from "@/lib/recibo-papel";
+import { favorQueQueda, lineasDeAtrasos, lineasDeCargos, tieneMulta } from "@/lib/recibo-papel";
 import { bolivaresExactos } from "@/lib/residente/monto-exacto";
 import type { RegistroRecibo } from "@/lib/residente/tipos";
 import { leerDeudaMeses, lineaMesPendiente } from "@/lib/reparto";
@@ -154,6 +154,8 @@ export function Recibo({
             {lineaMesPendiente(x)}
           </div>
         ))}
+      {/* Caso 127: honorarios y servicio de meses anteriores, en su renglón. */}
+      {lineasDeAtrasos(recibo).map((l) => fila(l.etiqueta, l.monto, false, `atraso-${l.etiqueta}`))}
       {Number(recibo.a_favor) > 0 && fila("A su favor", -recibo.a_favor)}
       {Number(recibo.mora) > 0 && fila("Intereses de mora", recibo.mora)}
       {Number(recibo.mora) > 0 && tieneMulta(recibo) && (

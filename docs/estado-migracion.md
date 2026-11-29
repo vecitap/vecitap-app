@@ -16,10 +16,25 @@ Toda corrección que salga de la validación en escritura va a `integration`.
 **Nunca mergear a `main`**: esa rama se publica sola en mi.vecitap.com vía
 GitHub Pages.
 
-## Cambio 2 del feedback de ING3 (17-nov) — pagos parciales con varias unidades — APLICADA EN PRUEBAS
+## Cambio 2 del feedback de ING3 (17-nov) — pagos parciales con varias unidades — PRUEBAS APROBADAS, FALTA PRODUCCIÓN
 
-En `dev`, **sin commit**. Respuestas 2.1 a 2.8 (y «Por confirmar», con sus valores por omisión)
-en la carpeta de gestión. Caso de uso mejorado n.º 124. No hubo un caso concreto en ING3 (2.1).
+En `dev` (commits `bed443c`, `27707ee`, `6ca1b3f`, `2d819d0` y el del caso 127). **Pruebas
+aprobadas por Nicolás el 29-nov** (las hizo él, no Gustavo), con las cuentas generales y la guía
+`vecitap-pruebas-cuentas-generales-ronda-14-28-nov-v3.pdf` de la carpeta de gestión.
+Respuestas 2.1 a 2.8 (y «Por confirmar», con sus valores por omisión) en la carpeta de gestión.
+Casos de uso mejorados n.º 124 y 127. No hubo un caso concreto en ING3 (2.1).
+
+**Paso a producción (va junto con el cambio 1, después de él):**
+1. Respaldo de producción (`docs/respaldo.md`).
+2. Nicolás aplica con `psql -X -v ON_ERROR_STOP=1 -f`, en este orden, las migraciones del cambio 1
+   (`20261117120000_tasa_editable.sql` y las que tenga pendientes ese cambio) y después
+   `20261117130000_deuda_por_mes.sql` y `20261117140000_deuda_meses_solo_condominio.sql`.
+   Verificación al final de cada archivo; md5 esperados: `cerrar_periodo` `d71adcb4…`,
+   `deuda_meses_json` `e2f43f67…`, 0 funciones con «\r».
+3. Recién entonces, mergear `dev` → `integration` (build, lint y tsc en verde). El código usa
+   `deuda_por_mes`, `repartir_pago` y `recibos.deuda_meses`: si se publica antes que la base, el
+   reparto da error y el detalle por mes no aparece.
+4. Las migraciones del cambio 3 (rama `app-sin-conexion`) están solo en pruebas: **no van**.
 
 - **Caso de prueba (persistente) en vecitap-pruebas:** Administradora Baja, edificio «Cambio 2 ·
   prueba» (`00ab5b91-…`), oficinas 101 y 102 de $ 50/mes, julio a septiembre de 2026 cerrados
@@ -54,7 +69,7 @@ en la carpeta de gestión. Caso de uso mejorado n.º 124. No hubo un caso concre
 - **Pruebas (28-nov):** las hace Nicolás, no Gustavo, con las cuentas generales. Caso nuevo en
   pruebas, «Cambio 2 · casos» (Administradora Baja): 201 y 202 con mora, cuota extraordinaria,
   multa, honorarios con cuenta aparte y octubre cerrado con el detalle en el recibo.
-- **Guía de pruebas para Gustavo:** ronda 14, en la carpeta de gestión, sobre el Edificio
+- **Guía de pruebas para Gustavo (no se usó):** ronda 14, en la carpeta de gestión, sobre el Edificio
   Gustavo (01A y 01B para el reparto, 08D y 02C para el detalle, +propietario con 02A y 02C).
 - **Probado en pruebas:** casos del reparto (230 → 130/100; 330 → 165/165; 300,01 → 150,01/150;
   20 → todo a 101), accesos (vigilante y unidad ajena «Sin acceso», anon y las internas sin
@@ -73,8 +88,13 @@ en la carpeta de gestión. Caso de uso mejorado n.º 124. No hubo un caso concre
   mano y vuelto a null). Build, lint y tsc en verde. Con el panel del navegador oculto, las
   páginas que llegan por partes no terminan de mostrarse hasta forzar un cuadro: es del
   entorno de prueba, no de la app.
-- **Falta:** el bloque del recibo con un cierre real desde la pantalla, Preview para Gustavo,
-  y respaldo y producción (después del cambio 1).
+- **Caso 127 (29-nov, no es del cambio 2 pero sale con él):** el recibo (portal y papel) no
+  mostraba en ningún renglón los honorarios ni el servicio de meses anteriores (`anterior_hon`,
+  `anterior_serv`), aunque el total los sumaba; tampoco en los HTML de `main`. Ahora van en su
+  renglón, «Honorarios de meses anteriores» y «Servicio de meses anteriores», y los renglones
+  suman el total. «Saldo del mes anterior» sigue siendo solo condominio. Solo pantalla
+  (`lineasDeAtrasos()` en `lib/recibo-papel.ts`, `Recibo.tsx`, `lib/residente/recibo.ts`).
+- **Falta:** respaldo y producción, junto con el cambio 1 (pasos arriba).
 
 ## Cambio 1 del feedback de ING3 (17-nov) — tasa del BCV editable — APLICADA EN PRUEBAS
 

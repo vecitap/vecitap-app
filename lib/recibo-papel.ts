@@ -46,6 +46,8 @@ export type ReciboPapel = {
   /** Para repartir el total entre las cuentas de condominio y de honorarios. */
   honorario?: number | null;
   anterior_hon?: number | null;
+  /** Caso 127: lo que se debía de servicio de meses anteriores. */
+  anterior_serv?: number | null;
   tasa_bcv?: number | null;
   conceptos?: ConceptoRecibo[] | unknown;
   /** Ronda 10 (C): los cargos a esta unidad, con su motivo. */
@@ -70,6 +72,20 @@ export function lineasDeCargos(r: Pick<ReciboPapel, "directos" | "cargos">): { e
       monto: Number(c.monto) || 0,
     }));
   return Number(r.directos) > 0 ? [{ etiqueta: "Cargos de su unidad", monto: Number(r.directos) }] : [];
+}
+
+/**
+ * Caso 127: lo que se debía de honorarios y de servicio de meses anteriores,
+ * cada uno en su renglón. El total del recibo ya los sumaba (cerrar_periodo),
+ * pero ningún renglón los mostraba —tampoco en los HTML de `main`— y los
+ * renglones no daban el total. «Saldo del mes anterior» sigue siendo solo
+ * condominio, que es lo que detalla «deuda_meses» debajo.
+ */
+export function lineasDeAtrasos(r: Pick<ReciboPapel, "anterior_hon" | "anterior_serv">): { etiqueta: string; monto: number }[] {
+  return [
+    { etiqueta: "Honorarios de meses anteriores", monto: Number(r.anterior_hon) || 0 },
+    { etiqueta: "Servicio de meses anteriores", monto: Number(r.anterior_serv) || 0 },
+  ].filter((l) => l.monto > 0.005);
 }
 
 /**
@@ -149,6 +165,7 @@ export function reciboEnPapel(d: DatosPapelRecibo): string {
     ...(Number(r.anterior) > 0 ? (leerDeudaMeses(r.deuda_meses as Json) ?? []) : []).map(
       (x) => `<tr><td colspan="2" style="font-size:7.4pt;color:#64748B;padding-top:0">${esc(lineaMesPendiente(x))}</td></tr>`
     ),
+    ...lineasDeAtrasos(r).map((l) => linea(l.etiqueta, l.monto)),
     Number(r.a_favor) > 0 ? linea("A su favor", -Number(r.a_favor)) : "",
     Number(r.mora) > 0 ? linea("Intereses de mora", Number(r.mora)) : "",
     Number(r.mora) > 0 && tieneMulta(r)

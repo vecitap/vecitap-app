@@ -43,6 +43,8 @@ export type RegistroRecibo = {
   honorario: number;
   /** Para repartir el total entre las cuentas de condominio y de honorarios (ronda 7). */
   anterior_hon: number;
+  /** Caso 127: servicio de meses anteriores, en su propio renglón. */
+  anterior_serv: number;
   servicio: number;
   conceptos: ConceptoRecibo[];
   cargos: CargoRecibo[];
