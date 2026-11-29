@@ -98,7 +98,7 @@ Casos de uso mejorados n.º 124 y 127. No hubo un caso concreto en ING3 (2.1).
 
 ## Cambio 1 del feedback de ING3 (17-nov) — tasa del BCV editable — APLICADA EN PRUEBAS
 
-En `dev`, **sin commit**. Respuestas de las preguntas 1.1 a 1.7 en la carpeta
+En `dev` (commit `2500cc7`). Respuestas de las preguntas 1.1 a 1.7 en la carpeta
 de gestión (no en este repo). Caso de uso mejorado n.º 123.
 
 - **Base:** `20261117120000_tasa_editable.sql` y su rollback. **Aplicada en vecitap-pruebas
@@ -131,8 +131,26 @@ de gestión (no en este repo). Caso de uso mejorado n.º 123.
   reportado, transferencia agrupada con una sola tasa (cambia el grupo entero), y el botón
   ausente en pagos dentro de un cierre, anulados o en dólares. Sin errores de consola ni
   correos encolados. No se concilió desde la pantalla (puede mandar un recibo por correo).
-  Pendiente de ver con Gustavo: el editor «Cambiar la tasa» se abre debajo de la tabla.
-- **Falta:** Preview para Gustavo; respaldo y producción.
+- **Ronda 13 (Gustavo, 18-nov): 7 de 7 pruebas bien, 0 fallas.** Pidió dos ajustes, hechos
+  el 28-nov en la rama `cambio-1-ajustes` (desde `dev`):
+  - «Cambiar tasa» abre una **ventana encima** (`<dialog>` nativo) en vez de un recuadro
+    debajo de la tabla, que no se veía. Los errores del editor se muestran dentro de la
+    ventana, porque tapa los avisos de la página.
+  - Motivo nuevo **«La transferencia llegó otro día»** (`transferencia_otro_dia`):
+    `lib/admin/constantes.ts` y la migración `20261128120000_motivo_transferencia_otro_dia.sql`
+    con su rollback (cambia solo la lista de motivos del CHECK y de `pago_convierte()`,
+    md5 nuevo `b5d91bb4…`). **Aplicada en vecitap-pruebas el 29-nov** (casos a–c OK, 0
+    funciones con «\r»); sin aplicar en producción. Va después de
+    `20261117120000`; su rollback va antes del de `20261117120000`.
+  - Gustavo dejó como están el motivo obligatorio y que el residente no vea el ajuste. Lo de
+    «Datos para pagar» con saldo a favor (02B) es otro arreglo (caso 126, solo pantalla),
+    que entra en la misma rama.
+- **Decisión (28-nov):** el cambio 1 sale a producción **junto con el cambio 2**, después de
+  que Nicolás pruebe el cambio 2 (aprobado el 29-nov).
+- **Falta:** respaldo y producción con psql, en este orden: `20261117120000_tasa_editable`,
+  `20261117130000_deuda_por_mes`, `20261117140000_deuda_meses_solo_condominio` y
+  `20261128120000_motivo_transferencia_otro_dia`; recién entonces `dev` a `integration`. Las
+  migraciones del cambio 3 (`app-sin-conexion`) no van.
 
 ## Paso a producción del tramo 2 (02-nov) — cerrado, con el paso 8 abierto
 

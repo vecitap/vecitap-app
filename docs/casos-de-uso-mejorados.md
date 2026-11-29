@@ -2671,10 +2671,13 @@ Lo que pidió Gustavo para antes del primer envío de recibos de GRUPO ING3.
 - **Ahora (cambio 1 del feedback de ING3, respuestas del 17-nov):** la tasa del BCV aparece
   sola, como antes, pero la administración puede escribir otra para ese pago al registrarlo o
   después («Cambiar tasa» en la tabla), mientras el pago no haya entrado en un cierre. El
-  motivo es obligatorio: de noche o fin de semana, acuerdo con el propietario, u «Otro» con
-  texto. Vale solo para ese pago (o toda su transferencia agrupada); la tasa del BCV del día
-  no cambia. Queda quién la cambió y cuándo, y el registro de auditoría. El residente no puede
-  proponer una tasa y no ve ninguna marca. Migración `20261117120000_tasa_editable.sql`.
+  motivo es obligatorio: de noche o fin de semana, acuerdo con el propietario, la
+  transferencia llegó otro día, u «Otro» con texto. Vale solo para ese pago (o toda su
+  transferencia agrupada); la tasa del BCV del día no cambia. Queda quién la cambió y cuándo,
+  y el registro de auditoría. El residente no puede proponer una tasa y no ve ninguna marca.
+  «Cambiar tasa» abre una ventana encima del pago. Migraciones
+  `20261117120000_tasa_editable.sql` y `20261128120000_motivo_transferencia_otro_dia.sql`
+  (ronda 13: el motivo nuevo y la ventana los pidió Gustavo el 18-nov).
 
 ### 124. Pagos parciales: reparto automático entre unidades y detalle por mes
 

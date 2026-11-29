@@ -91,6 +91,8 @@ export const DESTINOS_PAGO: [string, string][] = [
 export const MOTIVOS_TASA: [string, string][] = [
   ["noche_fin_de_semana", "El pago se hizo de noche o en fin de semana"],
   ["acuerdo_propietario", "Acuerdo con el propietario"],
+  // Ronda 13 (Gustavo): el banco acredita uno o dos días después.
+  ["transferencia_otro_dia", "La transferencia llegó otro día"],
   ["otro", "Otro"],
 ];
 

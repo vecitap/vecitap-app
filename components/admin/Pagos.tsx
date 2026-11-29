@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { Aviso, Badge, Button, Campo, Card, Input, InputFecha, Select, type TonoBadge } from "@/components/ui";
+import { Aviso, Badge, Button, Campo, Card, Dialog, Input, InputFecha, Select, type TonoBadge } from "@/components/ui";
 import { bs, hoyLocalISO, montoAlSalir, nf, num, paraCampo, usd, formatoFecha } from "@/lib/formato";
 import { BOLSILLOS, DESTINOS_PAGO, METODOS, MOTIVOS_TASA, PIDE } from "@/lib/admin/constantes";
 import {
@@ -102,6 +102,8 @@ export function Pagos({
     motivo: string;
     detalle: string;
     bcv: TasaDeFecha | null;
+    /** Ronda 13: el error se muestra dentro de la ventana, que tapa los avisos de la página. */
+    error?: string;
   } | null>(null);
 
   const [ex, setEx] = useState({ unidad: "", monto: "", motivo: "", destino: "condominio" });
@@ -229,13 +231,14 @@ export function Pagos({
     let tasa: number | null = null;
     if (!volverAlBcv) {
       tasa = num(editTasa.tasa);
-      if (!tasa || tasa <= 0) return notificar("La tasa no se entiende.", "error");
+      if (!tasa || tasa <= 0) return setEditTasa({ ...editTasa, error: "La tasa no se entiende." });
       // Escribir la misma del BCV es volver a ella.
       if (bcv && Math.abs(tasa - bcv.tasa) < MISMA_TASA) tasa = null;
     }
     if (tasa !== null) {
-      if (!motivo) return notificar("Elija el motivo del cambio de tasa.", "error");
-      if (motivo === "otro" && !detalle.trim()) return notificar("Escriba el motivo del cambio de tasa.", "error");
+      if (!motivo) return setEditTasa({ ...editTasa, error: "Elija el motivo del cambio de tasa." });
+      if (motivo === "otro" && !detalle.trim())
+        return setEditTasa({ ...editTasa, error: "Escriba el motivo del cambio de tasa." });
     }
     setOcupado(true);
     const supabase = crearClienteNavegador();
@@ -247,7 +250,7 @@ export function Pagos({
       ...(tasa !== null ? { p_motivo: motivo, ...(motivo === "otro" ? { p_detalle: detalle.trim() } : {}) } : {}),
     });
     setOcupado(false);
-    if (error) return fallo(error);
+    if (error) return setEditTasa({ ...editTasa, error: mensajeDeError(error) });
     const partes = pago.grupo_id ? (grupos[pago.grupo_id]?.length ?? 0) : 0;
     notificar(
       (tasa === null ? "El pago volvió a la tasa del BCV." : "Tasa del pago cambiada. Queda registrado quién la cambió y por qué.") +
@@ -721,8 +724,10 @@ export function Pagos({
         </div>
       </Card>
 
+      {/* Ronda 13 (Gustavo): se abre como ventana encima, no debajo de la tabla,
+          donde no se veía y parecía que «Cambiar tasa» no hacía nada. */}
       {editTasa && (
-        <Card style={{ borderTop: "3px solid var(--acento)" }}>
+        <VentanaEncima onCerrar={() => setEditTasa(null)}>
           <h2 style={{ margin: 0, fontSize: 16, fontFamily: "var(--font-titulos)" }}>
             Cambiar la tasa del pago · {codigo(editTasa.pago.unidad_id)}
           </h2>
@@ -768,6 +773,11 @@ export function Pagos({
               Equivale a <b>{usd(Number(editTasa.pago.monto) / (num(editTasa.tasa) ?? 1))}</b>.
             </p>
           )}
+          {editTasa.error && (
+            <div style={{ marginTop: 10 }}>
+              <Aviso tono="rojo">{editTasa.error}</Aviso>
+            </div>
+          )}
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 14 }}>
             <Button type="button" cargando={ocupado} onClick={() => guardarTasaPago(false)}>
               Guardar la tasa
@@ -781,7 +791,7 @@ export function Pagos({
               Cancelar
             </Button>
           </div>
-        </Card>
+        </VentanaEncima>
       )}
 
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -1380,5 +1390,21 @@ export function Pagos({
         </div>
       </Card>
     </div>
+  );
+}
+
+/**
+ * Ronda 13: una ventana encima de la página (el <dialog> nativo, como
+ * Confirmar). Se abre al montarse; Escape o el fondo la cierran con onCerrar.
+ */
+function VentanaEncima({ onCerrar, children }: { onCerrar: () => void; children: ReactNode }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    ref.current?.showModal();
+  }, []);
+  return (
+    <Dialog ref={ref} onClose={onCerrar} style={{ maxWidth: 600 }}>
+      {children}
+    </Dialog>
   );
 }
