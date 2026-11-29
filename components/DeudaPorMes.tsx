@@ -7,7 +7,9 @@ import { nf } from "@/lib/formato";
 import { crearClienteNavegador } from "@/lib/supabase/client";
 import { estadoMes, mesesDeDeuda, nombrePartida, type MesDeuda } from "@/lib/reparto";
 
-const TONO: Record<ReturnType<typeof estadoMes>, TonoBadge> = { Pagado: "neutro", "En parte": "ambar", Pendiente: "rojo" };
+// «Pagado» en verde (el de «A favor»): con «neutro» la etiqueta tenía el mismo fondo
+// que los renglones del desglose y se veía como texto en negritas.
+const TONO: Record<ReturnType<typeof estadoMes>, TonoBadge> = { Pagado: "favor", "En parte": "ambar", Pendiente: "rojo" };
 
 /**
  * Cambio 2 de ING3: qué meses quedaron pagados, cuál a medias y cuánto falta.
