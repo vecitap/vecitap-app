@@ -3,7 +3,7 @@
 --
 -- Aplicada en vecitap-pruebas el 17-nov, por Nicolás con psql. Verificación en OK
 -- (md5 e2f43f67…, 0 descuadres, 0 funciones con «\r»).
--- SIN APLICAR en vecitap-produccion: la aplica Nicolás, con respaldo previo.
+-- Aplicada en vecitap-produccion el 29-nov (Nicolás, con psql, respaldo previo).
 -- **Va después de 20261117130000_deuda_por_mes.sql** (la guarda
 -- exige su deuda_meses_json(), 24e6b465…). Rollback:
 -- supabase/rollbacks/20261117140000_deuda_meses_solo_condominio_rollback.sql.

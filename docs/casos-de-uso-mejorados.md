@@ -2671,10 +2671,13 @@ Lo que pidió Gustavo para antes del primer envío de recibos de GRUPO ING3.
 - **Ahora (cambio 1 del feedback de ING3, respuestas del 17-nov):** la tasa del BCV aparece
   sola, como antes, pero la administración puede escribir otra para ese pago al registrarlo o
   después («Cambiar tasa» en la tabla), mientras el pago no haya entrado en un cierre. El
-  motivo es obligatorio: de noche o fin de semana, acuerdo con el propietario, u «Otro» con
-  texto. Vale solo para ese pago (o toda su transferencia agrupada); la tasa del BCV del día
-  no cambia. Queda quién la cambió y cuándo, y el registro de auditoría. El residente no puede
-  proponer una tasa y no ve ninguna marca. Migración `20261117120000_tasa_editable.sql`.
+  motivo es obligatorio: de noche o fin de semana, acuerdo con el propietario, la
+  transferencia llegó otro día, u «Otro» con texto. Vale solo para ese pago (o toda su
+  transferencia agrupada); la tasa del BCV del día no cambia. Queda quién la cambió y cuándo,
+  y el registro de auditoría. El residente no puede proponer una tasa y no ve ninguna marca.
+  «Cambiar tasa» abre una ventana encima del pago. Migraciones
+  `20261117120000_tasa_editable.sql` y `20261128120000_motivo_transferencia_otro_dia.sql`
+  (ronda 13: el motivo nuevo y la ventana los pidió Gustavo el 18-nov).
 
 ### 124. Pagos parciales: reparto automático entre unidades y detalle por mes
 
@@ -2689,12 +2692,14 @@ Lo que pidió Gustavo para antes del primer envío de recibos de GRUPO ING3.
     antigüedad entre todas las unidades. Primero la mora, después las cuotas
     extraordinarias, después las cuotas y cargos del mes más antiguo al más reciente, y al
     final las multas. Si dos unidades deben el mismo mes, va primero la de código menor. Lo
-    que sobra se reparte en partes iguales. Debajo de cada unidad dice qué cubre («Cubre jul
-    y ago · sep $ 30,00 de $ 50,00»). Los montos se pueden cambiar antes de guardar, y
+    que sobra se reparte en partes iguales. Debajo de cada unidad dice qué cubre («Cubre
+    intereses de mora de ago · cuota de jul y ago · cuota de sep $ 30,00 de $ 50,00»). Los montos se pueden cambiar antes de guardar, y
     escribirlos a mano sigue funcionando igual. El reparto se hace dentro de la cuenta del
     pago (condominio, administración o servicio).
   - **Detalle por mes** en la ficha de la unidad y en «Mi recibo» del residente: cada mes con
-    su cuota, lo abonado, lo que falta y si está pagado, en parte o pendiente.
+    su total, lo abonado, lo que falta y si está pagado, en parte o pendiente. Al tocar un mes
+    (flecha a la izquierda) se abre su desglose: cuota, cuota extraordinaria, intereses de mora,
+    cargos, multa y honorarios, cada uno con lo abonado y lo que falta.
   - **El recibo** (portal y papel) dice, debajo de «Saldo del mes anterior», de qué meses es
     ese saldo (la cuenta de condominio, la misma de ese renglón): «Septiembre 2026: abonado
     $ 30,00, falta $ 20,00». Lo guarda el cierre, así
@@ -2705,7 +2710,30 @@ Lo que pidió Gustavo para antes del primer envío de recibos de GRUPO ING3.
     igual sobre una cuota ordinaria que sobre una extraordinaria.
   - Migraciones `20261117130000_deuda_por_mes.sql` y `20261117140000_deuda_meses_solo_condominio.sql`.
 
-### 125. Administración funciona sin internet
+### 126. Sin deuda, el portal no muestra «Datos para pagar»
+
+- **Antes (en `main` no existía el bloque; caso 80):** en el portal, una unidad al día o con
+  saldo a favor seguía mostrando «Datos para pagar» con todas las cuentas del edificio, sin
+  montos (ronda 13, 02B del Edificio Gustavo: $ 16,73 a favor y salían la cuenta del
+  condominio y la de honorarios). Parecía pedir un pago.
+- **Ahora (pedido de Gustavo):** si hoy no debe nada, el bloque no sale; arriba queda «Al día»
+  o «A favor $ X». Si debe, salen solo las cuentas a las que les toca algo, como ya era (caso
+  120: la 02C, que debe solo condominio, muestra solo esa). El papel y el correo ya lo hacían
+  así. Es solo lo que se muestra en el portal: la base y los montos no cambian.
+
+### 127. El recibo muestra los honorarios y el servicio que se debían de meses anteriores
+
+- **Antes (también en `main`):** si una unidad debía honorarios o servicio de meses anteriores,
+  el total del recibo los sumaba pero ningún renglón los mostraba. «Saldo del mes anterior» es
+  solo lo de condominio, así que los renglones no daban el total (por ejemplo, $ 253,60 a la vista
+  y un total de $ 268,60).
+- **Ahora:** van en su propio renglón, «Honorarios de meses anteriores» y «Servicio de meses
+  anteriores», solo cuando hay algo que deber. Los renglones suman el total. Vale para «Mi
+  recibo», el recibo impreso del residente y los recibos de Cortes de cuenta. Ningún monto
+  cambia, y «Saldo del mes anterior» sigue siendo solo condominio (el detalle por mes del caso
+  124 va debajo de ese renglón).
+
+### 128. Administración funciona sin internet
 
 - **Antes:** sin internet no se podía abrir ninguna pantalla de Administración, y lo que se
   estaba escribiendo se perdía. Un pago se registraba dos veces sin aviso si el residente ya

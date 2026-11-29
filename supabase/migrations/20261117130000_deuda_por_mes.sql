@@ -4,7 +4,7 @@
 -- 0 funciones con «\r». Md5 en pruebas: cerrar_periodo d71adcb4…, deuda_partidas
 -- 3ee5532b…, puede_ver_saldo 4fa85a08…, deuda_por_mes 657909fa…, repartir_pago
 -- d70f633e…, deuda_meses_json 24e6b465….
--- SIN APLICAR en vecitap-produccion: la aplica Nicolás, con respaldo previo.
+-- Aplicada en vecitap-produccion el 29-nov (Nicolás, con psql, respaldo previo).
 -- Va después de 20261117120000_tasa_editable.sql (no depende de ella, pero es
 -- el orden de las dos). Rollback:
 -- supabase/rollbacks/20261117130000_deuda_por_mes_rollback.sql.

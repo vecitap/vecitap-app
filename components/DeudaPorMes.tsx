@@ -1,14 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
+import { ChevronDown } from "lucide-react";
 import { Badge, Card, type TonoBadge } from "@/components/ui";
 import { nf } from "@/lib/formato";
 import { crearClienteNavegador } from "@/lib/supabase/client";
-import { estadoMes, mesesDeDeuda, type MesDeuda } from "@/lib/reparto";
+import { estadoMes, mesesDeDeuda, nombrePartida, type MesDeuda } from "@/lib/reparto";
 import { useCopiaLocal } from "@/lib/local/contexto";
 import { deudaDesdeCopia } from "@/lib/admin/pantallas/ficha";
 
-const TONO: Record<ReturnType<typeof estadoMes>, TonoBadge> = { Pagado: "neutro", "En parte": "ambar", Pendiente: "rojo" };
+// «Pagado» en verde (el de «A favor»): con «neutro» la etiqueta tenía el mismo fondo
+// que los renglones del desglose y se veía como texto en negritas.
+const TONO: Record<ReturnType<typeof estadoMes>, TonoBadge> = { Pagado: "favor", "En parte": "ambar", Pendiente: "rojo" };
 
 /**
  * Cambio 2 de ING3: qué meses quedaron pagados, cuál a medias y cuánto falta.
@@ -29,6 +32,8 @@ export function DeudaPorMes({ unidadId, enTarjeta = false }: { unidadId: string;
   const [pedidos, setMeses] = useState<MesDeuda[] | null>(null);
   const meses = copia ? mesesDeDeuda(deudaDesdeCopia(copia.fichas, unidadId)) : pedidos;
   const [todos, setTodos] = useState(false);
+  // Los meses con el desglose abierto (clave «anio-mes»; «a-» es la deuda anterior).
+  const [abiertos, setAbiertos] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     if (copia) return;
@@ -71,7 +76,7 @@ export function DeudaPorMes({ unidadId, enTarjeta = false }: { unidadId: string;
             <thead>
               <tr>
                 <th>Mes</th>
-                <th style={{ textAlign: "right" }}>Cuota</th>
+                <th style={{ textAlign: "right" }}>Total del mes</th>
                 <th style={{ textAlign: "right" }}>Abonado</th>
                 <th style={{ textAlign: "right" }}>Falta</th>
                 <th>Estado</th>
@@ -79,17 +84,56 @@ export function DeudaPorMes({ unidadId, enTarjeta = false }: { unidadId: string;
             </thead>
             <tbody>
               {filas.map((m) => {
-                const estado = estadoMes(m);
+                const clave = `${m.anio ?? "a"}-${m.mes ?? ""}`;
+                const abierto = abiertos.has(clave);
+                const partes = m.partes ?? [];
+                const alternar = () =>
+                  setAbiertos((prev) => {
+                    const s = new Set(prev);
+                    if (s.has(clave)) s.delete(clave);
+                    else s.add(clave);
+                    return s;
+                  });
                 return (
-                  <tr key={`${m.anio ?? "a"}-${m.mes ?? ""}`}>
-                    <td>{m.etiqueta}</td>
-                    <td className="mono" style={{ textAlign: "right" }}>{nf(2).format(m.cargo)}</td>
-                    <td className="mono" style={{ textAlign: "right" }}>{m.abonado > 0.005 ? nf(2).format(m.abonado) : "—"}</td>
-                    <td className="mono" style={{ textAlign: "right", fontWeight: 600 }}>{m.falta > 0.005 ? nf(2).format(m.falta) : "—"}</td>
-                    <td>
-                      <Badge tono={TONO[estado]}>{estado}</Badge>
-                    </td>
-                  </tr>
+                  <Fragment key={clave}>
+                    {/* Toda la fila abre el desglose; el botón de la primera celda es
+                        para el teclado y los lectores de pantalla (su clic sube a la fila). */}
+                    <tr onClick={alternar} style={{ cursor: "pointer" }}>
+                      <td>
+                        <button
+                          type="button"
+                          aria-expanded={abierto}
+                          aria-label={`${abierto ? "Ocultar" : "Ver"} el desglose de ${m.etiqueta}`}
+                          style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "none", border: 0, padding: 0, color: "inherit", font: "inherit", cursor: "pointer", textAlign: "left" }}
+                        >
+                          <ChevronDown
+                            size={16}
+                            aria-hidden
+                            style={{ flex: "none", color: "var(--tinta-2)", transition: "transform .15s", transform: abierto ? "none" : "rotate(-90deg)" }}
+                          />
+                          {m.etiqueta}
+                        </button>
+                      </td>
+                      <td className="mono" style={{ textAlign: "right" }}>{nf(2).format(m.cargo)}</td>
+                      <td className="mono" style={{ textAlign: "right" }}>{m.abonado > 0.005 ? nf(2).format(m.abonado) : "—"}</td>
+                      <td className="mono" style={{ textAlign: "right", fontWeight: 600 }}>{m.falta > 0.005 ? nf(2).format(m.falta) : "—"}</td>
+                      <td>
+                        <Badge tono={TONO[estadoMes(m)]}>{estadoMes(m)}</Badge>
+                      </td>
+                    </tr>
+                    {abierto &&
+                      partes.map((p, i) => (
+                        <tr key={`${clave}-${i}`} style={{ background: "var(--fondo)", fontSize: 13 }}>
+                          <td style={{ paddingLeft: 34, color: "var(--tinta-2)", background: "var(--fondo)" }}>{nombrePartida(p)}</td>
+                          <td className="mono" style={{ textAlign: "right", color: "var(--tinta-2)" }}>{nf(2).format(p.cargo)}</td>
+                          <td className="mono" style={{ textAlign: "right", color: "var(--tinta-2)" }}>{p.abonado > 0.005 ? nf(2).format(p.abonado) : "—"}</td>
+                          <td className="mono" style={{ textAlign: "right", color: "var(--tinta-2)" }}>{p.falta > 0.005 ? nf(2).format(p.falta) : "—"}</td>
+                          <td>
+                            <Badge tono={TONO[estadoMes(p)]}>{estadoMes(p)}</Badge>
+                          </td>
+                        </tr>
+                      ))}
+                  </Fragment>
                 );
               })}
             </tbody>
@@ -97,8 +141,8 @@ export function DeudaPorMes({ unidadId, enTarjeta = false }: { unidadId: string;
         </div>
       )}
       <p style={{ margin: 0, fontSize: 11.5, color: "var(--tenue)" }}>
-        Montos en dólares. Cada pago cubre primero lo más antiguo: la mora, las cuotas extraordinarias, las cuotas y cargos
-        de cada mes, y al final las multas.
+        Montos en dólares. Toque un mes para ver de qué se compone. Cada pago cubre primero lo más antiguo: los intereses
+        de mora, las cuotas extraordinarias, las cuotas y cargos de cada mes, y al final las multas.
       </p>
     </div>
   );
