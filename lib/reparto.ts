@@ -46,6 +46,15 @@ export type FilaDeudaMes = {
   falta: number;
 };
 
+/** Una parte de un mes: un tipo de cargo (cuota, mora, multa…) con lo abonado y lo que falta. */
+export type PartidaMes = {
+  tipo: string;
+  destino: string;
+  cargo: number;
+  abonado: number;
+  falta: number;
+};
+
 /** Un mes del detalle (las filas de `deuda_por_mes()` agrupadas, o `recibos.deuda_meses`). */
 export type MesDeuda = {
   anio: number | null;
@@ -54,7 +63,29 @@ export type MesDeuda = {
   cargo: number;
   abonado: number;
   falta: number;
+  /** El desglose del mes, en el orden en que se paga. Solo en lo que sale de `deuda_por_mes()`. */
+  partes?: PartidaMes[];
 };
+
+/** Nombre de cada tipo de cargo en el desglose de un mes. */
+const NOMBRE_PARTIDA: Record<string, string> = {
+  mora: "Intereses de mora",
+  extraordinaria: "Cuota extraordinaria",
+  cuota: "Cuota",
+  cargo: "Cargo a la unidad",
+  multa: "Multa",
+  anterior: "Deuda anterior",
+  honorario: "Honorarios",
+  servicio: "Servicio",
+};
+
+/** El orden de pago (mesesDeDeuda ordena el desglose así): primero la mora, al final las multas; después las otras cuentas. */
+const ORDEN_PARTIDA = ["mora", "extraordinaria", "anterior", "cuota", "cargo", "multa", "honorario", "servicio"];
+
+export function nombrePartida(p: Pick<PartidaMes, "tipo" | "destino">): string {
+  if (p.tipo === "anterior" && p.destino !== "condominio") return p.destino === "honorarios" ? "Honorarios anteriores" : "Servicio anterior";
+  return NOMBRE_PARTIDA[p.tipo] ?? p.tipo;
+}
 
 const MESES_CORTOS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 
@@ -177,12 +208,15 @@ export function mesesDeDeuda(filas: FilaDeudaMes[]): MesDeuda[] {
   const m = new Map<string, MesDeuda>();
   for (const f of filas) {
     const clave = f.anio === null ? "anterior" : `${f.anio}-${String(f.mes).padStart(2, "0")}`;
-    const fila = m.get(clave) ?? { anio: f.anio, mes: f.mes, etiqueta: f.etiqueta ?? "Deuda anterior", cargo: 0, abonado: 0, falta: 0 };
+    const fila = m.get(clave) ?? { anio: f.anio, mes: f.mes, etiqueta: f.etiqueta ?? "Deuda anterior", cargo: 0, abonado: 0, falta: 0, partes: [] };
     fila.cargo = r2(fila.cargo + Number(f.monto));
     fila.abonado = r2(fila.abonado + Number(f.abonado));
     fila.falta = r2(fila.falta + Number(f.falta));
+    fila.partes!.push({ tipo: f.tipo, destino: f.destino, cargo: r2(Number(f.monto)), abonado: r2(Number(f.abonado)), falta: r2(Number(f.falta)) });
     m.set(clave, fila);
   }
+  const lugar = (t: string) => (ORDEN_PARTIDA.indexOf(t) + 1 || ORDEN_PARTIDA.length + 1);
+  for (const v of m.values()) v.partes!.sort((a, b) => lugar(a.tipo) - lugar(b.tipo));
   return [...m.entries()].sort(([a], [b]) => (a === "anterior" ? -1 : b === "anterior" ? 1 : a.localeCompare(b))).map(([, v]) => v);
 }
 

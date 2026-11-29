@@ -2694,7 +2694,9 @@ Lo que pidió Gustavo para antes del primer envío de recibos de GRUPO ING3.
     escribirlos a mano sigue funcionando igual. El reparto se hace dentro de la cuenta del
     pago (condominio, administración o servicio).
   - **Detalle por mes** en la ficha de la unidad y en «Mi recibo» del residente: cada mes con
-    su cuota, lo abonado, lo que falta y si está pagado, en parte o pendiente.
+    su total, lo abonado, lo que falta y si está pagado, en parte o pendiente. Al tocar un mes
+    (flecha a la izquierda) se abre su desglose: cuota, cuota extraordinaria, intereses de mora,
+    cargos, multa y honorarios, cada uno con lo abonado y lo que falta.
   - **El recibo** (portal y papel) dice, debajo de «Saldo del mes anterior», de qué meses es
     ese saldo (la cuenta de condominio, la misma de ese renglón): «Septiembre 2026: abonado
     $ 30,00, falta $ 20,00». Lo guarda el cierre, así

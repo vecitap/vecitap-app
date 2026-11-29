@@ -48,6 +48,9 @@ en la carpeta de gestión. Caso de uso mejorado n.º 124. No hubo un caso concre
   En la misma revisión, el texto «Cubre…» agrupa por tipo. El 28-nov (pedido de Nicolás,
   porque «mora de ago» se leía como la cuota de agosto) cada grupo dice qué es: «Cubre
   intereses de mora de may · cuota extraordinaria de nov, dic y ene · cuota de oct».
+  También el 28-nov: en «Detalle por mes» la columna «Cuota» pasa a «Total del mes» (sumaba
+  todo lo del mes) y cada mes se despliega al tocarlo, con su flecha, en sus partes
+  (`DeudaPorMes.tsx`, `mesesDeDeuda()` en `lib/reparto.ts`). Solo pantalla: la base no cambia.
 - **Pruebas (28-nov):** las hace Nicolás, no Gustavo, con las cuentas generales. Caso nuevo en
   pruebas, «Cambio 2 · casos» (Administradora Baja): 201 y 202 con mora, cuota extraordinaria,
   multa, honorarios con cuenta aparte y octubre cerrado con el detalle en el recibo.
